@@ -12,7 +12,7 @@ Designed for transparent, client-built execution with `--network=none` so source
 - `scripts/cloud/`: Read-only AWS, GCP, and Azure KMS/certificate/TLS-policy inventory scripts run locally by the client's cloud team.
 - `src/pqc_cbom/`: Zero-dependency Python 3.11+ package (`normalize`, `sanitize`, `score`, `diff`, `report`).
 - `docs/INTAKE_FORM.md`: 10-question Data Shelf-Life & Origin-IP technical intake form.
-- `docs/SAMPLE_REPORT.md` & `docs/SAMPLE_REPORT.tex`: Anonymized sample PQC & CBOM Audit Report (Markdown + Overleaf-ready LaTeX) generated from OWASP Juice Shop + a live TLS 1.3 hybrid probe.
+- `docs/SAMPLE_REPORT.md`, `docs/SAMPLE_REPORT.tex`, & `docs/SampleReport.pdf`: Anonymized sample PQC & CBOM Audit Report (Markdown, Overleaf-ready LaTeX, and compiled PDF) generated from OWASP Juice Shop + a live TLS 1.3 hybrid probe.
 
 ## Quick Start (Local Development & Testing)
 
