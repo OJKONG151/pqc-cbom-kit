@@ -1,0 +1,33 @@
+{
+  "provider": "aws",
+  "region": "us-east-1",
+  "generated_at": "2026-12-03T17:15:00Z",
+  "certificates": [
+    {
+      "arn": "arn:aws:acm:us-east-1:123456789012:certificate/abc-123",
+      "domain": "api.fintech-demo.example",
+      "key_algorithm": "RSA_2048",
+      "status": "ISSUED"
+    }
+  ],
+  "kms_keys": [
+    {
+      "key_id": "11112222-3333-4444-5555-666677778888",
+      "key_spec": "SYMMETRIC_DEFAULT",
+      "key_usage": "ENCRYPT_DECRYPT",
+      "key_state": "Enabled"
+    },
+    {
+      "key_id": "99998888-7777-6666-5555-444433332222",
+      "key_spec": "ECC_NIST_P256",
+      "key_usage": "SIGN_VERIFY",
+      "key_state": "Enabled"
+    }
+  ],
+  "tls_policies": [
+    {
+      "domain": "api.fintech-demo.example",
+      "security_policies": ["TLS_1_2"]
+    }
+  ]
+}

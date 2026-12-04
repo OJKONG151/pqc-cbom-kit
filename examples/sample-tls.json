@@ -1,0 +1,58 @@
+{
+  "tool": "pqc-cbom-tls-probe",
+  "generated_at": "2026-12-03T17:15:00+00:00",
+  "cert_100_day_cap_effective": "2027-03-15",
+  "endpoints": [
+    {
+      "target": "api.fintech-demo.example:443",
+      "public_edge": {
+        "host": "api.fintech-demo.example",
+        "port": 443,
+        "tls_version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "negotiated_group": "X25519MLKEM768",
+        "pqc_hybrid_supported": true,
+        "leaf_cert": {
+          "subject": "CN = api.fintech-demo.example",
+          "issuer": "CN = DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          "not_before": "Jan  1 00:00:00 2026 GMT",
+          "not_after": "Dec 31 23:59:59 2026 GMT",
+          "validity_days": 365.0,
+          "exceeds_100_day_cap": true,
+          "public_key_algorithm": "rsaEncryption",
+          "public_key_bits": 2048,
+          "signature_algorithm": "sha256WithRSAEncryption"
+        },
+        "raw_error": null
+      },
+      "origin": {
+        "host": "api.fintech-demo.example",
+        "port": 443,
+        "connect_ip": "203.0.113.50",
+        "tls_version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "negotiated_group": "X25519",
+        "pqc_hybrid_supported": false,
+        "leaf_cert": {
+          "subject": "CN = origin.fintech-demo.internal",
+          "issuer": "CN = Internal CA",
+          "not_before": "Jan  1 00:00:00 2026 GMT",
+          "not_after": "Jan  1 00:00:00 2027 GMT",
+          "validity_days": 365.0,
+          "exceeds_100_day_cap": true,
+          "public_key_algorithm": "rsaEncryption",
+          "public_key_bits": 2048,
+          "signature_algorithm": "sha256WithRSAEncryption"
+        },
+        "raw_error": null
+      },
+      "cdn_origin_assessment": {
+        "checked": true,
+        "public_pqc_supported": true,
+        "origin_pqc_supported": false,
+        "cdn_to_origin_pqc_gap": true,
+        "note": "CDN edge negotiates PQC hybrid key exchange, but origin server falls back to classical-only."
+      }
+    }
+  ]
+}

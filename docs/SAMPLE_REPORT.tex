@@ -1,0 +1,165 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+% Brand & severity colors (easy for white-label partner customization)
+\definecolor{NavyPrimary}{HTML}{0F2942}
+\definecolor{SlateMuted}{HTML}{4A5568}
+\definecolor{LightBg}{HTML}{F7FAFC}
+\definecolor{BorderGray}{HTML}{CBD5E0}
+\definecolor{CritRed}{HTML}{B91C1C}
+\definecolor{CritBg}{HTML}{FEF2F2}
+\definecolor{HighOrange}{HTML}{C2410C}
+\definecolor{MedAmber}{HTML}{B45309}
+\definecolor{SafeGreen}{HTML}{15803D}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyPrimary,
+  urlcolor=NavyPrimary,
+  pdftitle={PQC Readiness and Cryptographic Inventory Report},
+  pdfauthor={Partner Security Advisory}
+}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{SlateMuted}{[Partner Security Advisory] \textbar{} Confidential — Client White-Label Deliverable}}
+\rhead{\small\textcolor{SlateMuted}{PQC \& CBOM Readiness}}
+\cfoot{\small\textcolor{SlateMuted}{Page \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Section formatting
+\titleformat{\section}{\large\bfseries\color{NavyPrimary}}{}{0em}{}[\vspace{-4pt}\rule{\linewidth}{0.6pt}]
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyPrimary}}{}{0em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newcommand{\badge}[2]{\colorbox{#1}{\textcolor{white}{\footnotesize\bfseries\,#2\,}}}
+
+\begin{document}
+
+% White-Label Cover Banner
+\begin{tcolorbox}[
+  colback=NavyPrimary,
+  colframe=NavyPrimary,
+  arc=3pt,
+  left=16pt,
+  right=16pt,
+  top=16pt,
+  bottom=16pt
+]
+  {\small\textcolor{BorderGray}{\textbf{[PARTNER LOGO HERE] \quad|\quad WHITE-LABEL SAMPLE DELIVERABLE}}}\\[6pt]
+  {\LARGE\bfseries\textcolor{white}{Post-Quantum Cryptography (PQC) Readiness \& CBOM Audit Report}}\\[6pt]
+  {\normalsize\textcolor{BorderGray}{Target Environment: \textbf{Sample-SaaS-App} \quad\textbar\quad Profile: Fintech / SaaS (PCI DSS v4.0.1 \& NIST PQC)}}
+\end{tcolorbox}
+
+\vspace{4pt}
+
+\begin{tcolorbox}[colback=LightBg, colframe=BorderGray, arc=2pt, boxrule=0.5pt]
+  \begin{tabularx}{\linewidth}{@{}l X l X@{}}
+    \textbf{Prepared By:} & [Partner Security Advisory] & \textbf{CBOM Standard:} & CycloneDX 1.6 (JSON attached) \\
+    \textbf{Snapshot UTC:} & \texttt{2026-12-03T23:51:54Z} & \textbf{Data Shelf-Life:} & Long-Term (5--10+ Years / HNDL) \\
+    \textbf{Collection Mode:} & Zero-Egress Offline Container + TLS Probe & \textbf{Paths Redacted:} & Yes (SHA-256 Anonymized) \\
+  \end{tabularx}
+\end{tcolorbox}
+
+\section{1. Executive Summary}
+
+This report presents a unified \textbf{Cryptography Bill of Materials (CBOM)} and \textbf{Harvest-Now, Decrypt-Later (HNDL)} risk assessment for \textbf{Sample-SaaS-App}. Discovery combined an offline, zero-egress static/dependency scan across 544 source files with a live OpenSSL 4.1.0 TLS 1.3 hybrid key-exchange probe.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l r X@{}}
+\toprule
+\textbf{Risk Tier} & \textbf{Count} & \textbf{Executive Interpretation} \\
+\midrule
+\badge{CritRed}{CRITICAL} & \textbf{3} & Classically broken primitives (\texttt{MD5}, \texttt{SHA-1}) or high-exposure asymmetric token signing; remediate immediately. \\
+\badge{HighOrange}{HIGH} & \textbf{1} & Quantum-vulnerable public-key WebPKI certificate; track CA/Browser PQC certificate roadmap. \\
+\badge{MedAmber}{MEDIUM} & \textbf{2} & Third-party cryptographic packages requiring supplier/upstream PQC roadmap verification. \\
+\textbf{LOW} & \textbf{0} & No low-priority legacy findings identified in this snapshot. \\
+\badge{SafeGreen}{SAFE} & \textbf{2} & Confirmed quantum-resistant baselines (\texttt{SHA-256}, hybrid \texttt{X25519MLKEM768}); no action required. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Applicable Compliance Alignment}
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{PCI DSS v4.0.1 Req.\ 12.3.3 \& 4.2.1.1:} Establishes the formal inventory of cipher suites, protocols, keys, and certificates required for annual QSA review and cryptographic response planning.
+  \item \textbf{CA/Browser Forum 100-Day TLS Cap (March 15, 2027):} Evaluated certificate validity (90 days observed on public edge---compliant with automated renewal).
+  \item \textbf{NIST IR 8547 \& FIPS 203 / 204 / 205:} Maps RSA and ECDSA usage to post-quantum ML-KEM and ML-DSA migration targets.
+  \item \textbf{EU DORA (where applicable):} Provides ICT cryptographic asset visibility and third-party dependency tracking.
+\end{itemize}
+
+\section{2. Priority Remediation Matrix (Critical \& High)}
+
+Findings are scored via \textbf{Data Shelf-Life $\times$ Quantum Vulnerability $\times$ Exposure Surface}. Authentication certificates are separated from HNDL confidentiality risks so broken classical primitives always rank highest.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l c >{\raggedright\arraybackslash}p{4.6cm} l l X@{}}
+\toprule
+\textbf{Tier} & \textbf{Score} & \textbf{Asset} & \textbf{Surface} & \textbf{Flags} & \textbf{Recommended Target} \\
+\midrule
+\badge{CritRed}{CRITICAL} & 95 & \texttt{MD5} & source-code & -- & \texttt{SHA-256} or \texttt{SHA-384} \\
+\badge{CritRed}{CRITICAL} & 95 & \texttt{SHA-1} & source-code & -- & \texttt{SHA-256} or \texttt{SHA-384} \\
+\badge{CritRed}{CRITICAL} & 90 & \texttt{RSA-PKCS1-SHA256} (\texttt{RS256}) & source-code & -- & \texttt{ML-DSA} (future JOSE/COSE PQC) \\
+\badge{HighOrange}{HIGH} & 72 & \texttt{X.509 (ECDSA P-256)} \newline \texttt{edge.sample-saas.example:443} & external-tls & -- & Track WebPKI \texttt{ML-DSA} roadmap \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{3. Third-Party Crypto Library \& Supplier Exposure}
+
+The offline dependency inventory (\texttt{cdxgen}) identified two third-party cryptographic packages embedded in application dependencies. Because upstream libraries control primitive implementation, these require supplier PQC readiness tracking rather than immediate code rewrites:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Package / Component} & \textbf{Required Governance Action} \\
+\midrule
+\texttt{crypto-js} & Audit usage sites to ensure AES-256/SHA-256 only (retire any MD5/SHA-1/RC4 calls); plan migration to native WebCrypto/Node \texttt{crypto}. \\
+\texttt{jsonwebtoken} & Verify \texttt{RS256} key rotation cadence and monitor \texttt{jose}/IETF COSE-JOSE PQC (\texttt{ML-DSA}) adoption. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{4. Confirmed Quantum-Safe Baseline (No Action Required)}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=3pt]
+  \item \badge{SafeGreen}{SAFE} \textbf{\texttt{SHA-256} (source-code):} Quantum-resistant hash/HMAC baseline confirmed across application code.
+  \item \badge{SafeGreen}{SAFE} \textbf{\texttt{TLSv1.3 (X25519MLKEM768)} @ \texttt{edge.sample-saas.example:443} (external-tls):} Hybrid post-quantum key encapsulation active with \texttt{TLS\_AES\_256\_GCM\_SHA384} and 90-day certificate lifecycle.
+\end{itemize}
+
+\section{5. Detailed Technical Evidence Appendix}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=4pt]
+  \item \textbf{[Critical \textbar{} 95] \texttt{MD5}:} Classically broken hash primitive; immediate remediation required independent of quantum timelines. \\
+  {\small\textcolor{SlateMuted}{Anonymized Locations: \texttt{redacted://08fe6cbf13e6.ts:41}, \texttt{redacted://ace58f8e4879.mjs:122}}}
+
+  \item \textbf{[Critical \textbar{} 95] \texttt{SHA-1}:} Classically deprecated hash/HMAC primitive; migrate to \texttt{SHA-256} or \texttt{SHA-384}. \\
+  {\small\textcolor{SlateMuted}{Anonymized Locations: \texttt{redacted://8e6d3f30511c.ts:83}}}
+
+  \item \textbf{[Critical \textbar{} 90] \texttt{RSA-PKCS1-SHA256}:} Quantum-vulnerable asymmetric JWT signing detected in application source code under long-term confidentiality assumptions. \\
+  {\small\textcolor{SlateMuted}{Anonymized Locations: \texttt{redacted://08fe6cbf13e6.ts:54}}}
+
+  \item \textbf{[High \textbar{} 72] \texttt{X.509 (id-ecPublicKey prime256v1-256)}:} Leaf authentication certificate on public edge; not an HNDL confidentiality risk, but requires WebPKI \texttt{ML-DSA} tracking once CA/Browser standards finalize.
+
+  \item \textbf{[Medium \textbar{} 45] \texttt{crypto-js} \& \texttt{jsonwebtoken}:} Third-party dependencies flagged for supplier questionnaire and quarterly CBOM diff monitoring.
+\end{itemize}
+
+\vfill
+\begin{tcolorbox}[colback=LightBg, colframe=BorderGray, arc=2pt, boxrule=0.4pt]
+  \small\textcolor{SlateMuted}{\textbf{Methodology Note:} Generated using a zero-egress, SHA-pinned local scanner (\texttt{--network=none}) and normalized to OWASP CycloneDX 1.6. Source code and credentials never left the client environment. Note: This sample deliverable was produced from an offline scan of OWASP Juice Shop paired with a live TLS 1.3 hybrid endpoint probe.}
+\end{tcolorbox}
+
+\end{document}

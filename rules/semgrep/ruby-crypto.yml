@@ -1,0 +1,88 @@
+rules:
+  - id: pqc-ruby-asymmetric-rsa
+    languages: [ruby]
+    severity: WARNING
+    message: "Quantum-vulnerable RSA key class detected in Ruby OpenSSL."
+    metadata:
+      pqc_category: asymmetric-keygen
+      algorithm: "RSA"
+      quantum_vulnerable: true
+      nist_replacement: "ML-KEM / ML-DSA"
+      compliance: ["NIST-IR-8547", "PCI-DSS-12.3.3"]
+    pattern-either:
+      - pattern: OpenSSL::PKey::RSA.new(...)
+      - pattern: OpenSSL::PKey::RSA.generate(...)
+
+  - id: pqc-ruby-asymmetric-ec
+    languages: [ruby]
+    severity: WARNING
+    message: "Quantum-vulnerable EC/DSA/DH key class detected in Ruby OpenSSL."
+    metadata:
+      pqc_category: asymmetric-keygen
+      algorithm: "EC"
+      quantum_vulnerable: true
+      nist_replacement: "ML-KEM / ML-DSA"
+      compliance: ["NIST-IR-8547", "PCI-DSS-12.3.3"]
+    pattern-either:
+      - pattern: OpenSSL::PKey::EC.new(...)
+      - pattern: OpenSSL::PKey::EC.generate(...)
+      - pattern: OpenSSL::PKey::DSA.new(...)
+      - pattern: OpenSSL::PKey::DH.new(...)
+
+  - id: pqc-ruby-weak-md5
+    languages: [ruby]
+    severity: ERROR
+    message: "Deprecated MD5 hash detected in Ruby."
+    metadata:
+      pqc_category: classical-weakness
+      algorithm: "MD5"
+      quantum_vulnerable: true
+      nist_replacement: "SHA-256 / SHA-384"
+      compliance: ["PCI-DSS-12.3.3", "FIPS-140-3"]
+    pattern-either:
+      - pattern: Digest::MD5.hexdigest(...)
+      - pattern: Digest::MD5.new(...)
+      - pattern: OpenSSL::Digest::MD5.new(...)
+
+  - id: pqc-ruby-weak-sha1
+    languages: [ruby]
+    severity: ERROR
+    message: "Deprecated SHA-1 hash detected in Ruby."
+    metadata:
+      pqc_category: classical-weakness
+      algorithm: "SHA-1"
+      quantum_vulnerable: true
+      nist_replacement: "SHA-256 / SHA-384"
+      compliance: ["PCI-DSS-12.3.3", "FIPS-140-3"]
+    pattern-either:
+      - pattern: Digest::SHA1.hexdigest(...)
+      - pattern: Digest::SHA1.new(...)
+      - pattern: OpenSSL::Digest::SHA1.new(...)
+
+  - id: pqc-ruby-weak-cipher
+    languages: [ruby]
+    severity: ERROR
+    message: "Deprecated weak cipher detected in Ruby OpenSSL."
+    metadata:
+      pqc_category: classical-weakness
+      algorithm: "3DES"
+      quantum_vulnerable: true
+      nist_replacement: "AES-256-GCM"
+      compliance: ["PCI-DSS-12.3.3", "FIPS-140-3"]
+    pattern-either:
+      - pattern: OpenSSL::Cipher.new("DES-EDE3-CBC")
+      - pattern: OpenSSL::Cipher.new("RC4")
+
+  - id: pqc-ruby-symmetric-aes256
+    languages: [ruby]
+    severity: INFO
+    message: "AES-256 symmetric cipher detected in Ruby OpenSSL."
+    metadata:
+      pqc_category: symmetric-safe
+      quantum_vulnerable: false
+      algorithm: "AES-256"
+      compliance: ["PCI-DSS-12.3.3", "CNSA-2.0"]
+    pattern-either:
+      - pattern: OpenSSL::Cipher.new("aes-256-gcm")
+      - pattern: OpenSSL::Cipher.new("AES-256-GCM")
+      - pattern: OpenSSL::Cipher.new("aes-256-cbc")

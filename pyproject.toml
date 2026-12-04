@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-cbom-kit"
+version = "0.1.0"
+description = "Zero-egress Post-Quantum Cryptography (PQC) discovery, CycloneDX CBOM normalizer, sanitizer, HNDL risk scorer, and quarterly diff toolkit."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+pqc-cbom = "pqc_cbom.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

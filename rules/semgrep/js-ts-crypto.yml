@@ -1,0 +1,214 @@
+rules:
+  - id: pqc-js-node-rsa-keygen
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "Quantum-vulnerable RSA key generation detected via Node crypto."
+    metadata:
+      pqc_category: asymmetric-keygen
+      algorithm: "RSA"
+      quantum_vulnerable: true
+      nist_replacement: "ML-KEM / ML-DSA"
+      compliance: ["NIST-IR-8547", "CNSA-2.0", "PCI-DSS-12.3.3"]
+    pattern-either:
+      - pattern: crypto.generateKeyPair("rsa", ...)
+      - pattern: crypto.generateKeyPair("rsa-pss", ...)
+      - pattern: crypto.generateKeyPairSync("rsa", ...)
+      - pattern: crypto.generateKeyPairSync("rsa-pss", ...)
+
+  - id: pqc-js-node-ecc-keygen
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "Quantum-vulnerable ECC/EdDSA/X25519 key generation detected via Node crypto."
+    metadata:
+      pqc_category: asymmetric-keygen
+      algorithm: "EC"
+      quantum_vulnerable: true
+      nist_replacement: "ML-KEM / ML-DSA"
+      compliance: ["NIST-IR-8547", "CNSA-2.0", "PCI-DSS-12.3.3"]
+    pattern-either:
+      - pattern: crypto.generateKeyPair("ec", ...)
+      - pattern: crypto.generateKeyPair("ed25519", ...)
+      - pattern: crypto.generateKeyPair("x25519", ...)
+      - pattern: crypto.generateKeyPairSync("ec", ...)
+      - pattern: crypto.generateKeyPairSync("ed25519", ...)
+      - pattern: crypto.generateKeyPairSync("x25519", ...)
+
+  - id: pqc-js-node-asymmetric-sign-encrypt
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "Asymmetric signing/verification or key exchange detected in Node crypto; audit for RSA/ECDSA/ECDH usage."
+    metadata:
+      pqc_category: asymmetric-operation
+      algorithm: "RSA"
+      quantum_vulnerable: true
+      nist_replacement: "ML-DSA / SLH-DSA / ML-KEM"
+      compliance: ["NIST-IR-8547", "PCI-DSS-12.3.3"]
+    pattern-either:
+      - pattern: crypto.createSign(...)
+      - pattern: crypto.createVerify(...)
+      - pattern: crypto.publicEncrypt(...)
+      - pattern: crypto.privateDecrypt(...)
+      - pattern: crypto.createECDH(...)
+      - pattern: crypto.createDiffieHellman(...)
+
+  - id: pqc-js-webcrypto-rsa
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "WebCrypto RSA algorithm detected; vulnerable to Shor's algorithm."
+    metadata:
+      pqc_category: asymmetric-webcrypto
+      algorithm: "RSA"
+      quantum_vulnerable: true
+      nist_replacement: "ML-KEM / ML-DSA"
+      compliance: ["NIST-IR-8547"]
+    pattern-either:
+      - pattern: |
+          crypto.subtle.generateKey({ name: "RSA-OAEP", ... }, ...)
+      - pattern: |
+          crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", ... }, ...)
+      - pattern: |
+          crypto.subtle.generateKey({ name: "RSA-PSS", ... }, ...)
+
+  - id: pqc-js-webcrypto-ecc
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "WebCrypto ECDSA/ECDH algorithm detected; vulnerable to Shor's algorithm."
+    metadata:
+      pqc_category: asymmetric-webcrypto
+      algorithm: "ECDSA"
+      quantum_vulnerable: true
+      nist_replacement: "ML-KEM / ML-DSA"
+      compliance: ["NIST-IR-8547"]
+    pattern-either:
+      - pattern: |
+          crypto.subtle.generateKey({ name: "ECDSA", ... }, ...)
+      - pattern: |
+          crypto.subtle.generateKey({ name: "ECDH", ... }, ...)
+
+  - id: pqc-js-jwt-rsa-alg
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "JWT RSA asymmetric signing/verification detected; verify key lifecycle and migration plan."
+    metadata:
+      pqc_category: token-signature
+      algorithm: "RS256"
+      quantum_vulnerable: true
+      nist_replacement: "ML-DSA (future JOSE/COSE PQC)"
+      compliance: ["PCI-DSS-12.3.3", "NIST-IR-8547"]
+    pattern-either:
+      - pattern: |
+          jwt.sign($PAYLOAD, $KEY, { algorithm: "RS256", ... })
+      - pattern: |
+          jwt.sign($PAYLOAD, $KEY, { algorithm: "RS384", ... })
+      - pattern: |
+          jwt.sign($PAYLOAD, $KEY, { algorithm: "RS512", ... })
+      - pattern: |
+          jwt.sign($PAYLOAD, $KEY, { algorithm: "PS256", ... })
+      - pattern: |
+          jwt.verify($TOKEN, $KEY, { algorithms: ["RS256", ...], ... })
+
+  - id: pqc-js-jwt-ecdsa-alg
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "JWT ECDSA asymmetric signing/verification detected; verify key lifecycle and migration plan."
+    metadata:
+      pqc_category: token-signature
+      algorithm: "ES256"
+      quantum_vulnerable: true
+      nist_replacement: "ML-DSA (future JOSE/COSE PQC)"
+      compliance: ["PCI-DSS-12.3.3", "NIST-IR-8547"]
+    pattern-either:
+      - pattern: |
+          jwt.sign($PAYLOAD, $KEY, { algorithm: "ES256", ... })
+      - pattern: |
+          jwt.sign($PAYLOAD, $KEY, { algorithm: "ES384", ... })
+      - pattern: |
+          jwt.verify($TOKEN, $KEY, { algorithms: ["ES256", ...], ... })
+
+  - id: pqc-js-weak-hash-md5
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Deprecated MD5 hash/HMAC detected in Node crypto."
+    metadata:
+      pqc_category: classical-weakness
+      algorithm: "MD5"
+      quantum_vulnerable: true
+      nist_replacement: "SHA-256 or SHA-384"
+      compliance: ["PCI-DSS-12.3.3", "FIPS-140-3"]
+    pattern-either:
+      - pattern: crypto.createHash("md5")
+      - pattern: crypto.createHmac("md5", ...)
+
+  - id: pqc-js-weak-hash-sha1
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Deprecated SHA-1 hash/HMAC detected in Node crypto."
+    metadata:
+      pqc_category: classical-weakness
+      algorithm: "SHA-1"
+      quantum_vulnerable: true
+      nist_replacement: "SHA-256 or SHA-384"
+      compliance: ["PCI-DSS-12.3.3", "FIPS-140-3"]
+    pattern-either:
+      - pattern: crypto.createHash("sha1")
+      - pattern: crypto.createHmac("sha1", ...)
+
+  - id: pqc-js-weak-cipher
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Classically weak/deprecated symmetric cipher detected in Node crypto."
+    metadata:
+      pqc_category: classical-weakness
+      algorithm: "3DES"
+      quantum_vulnerable: true
+      nist_replacement: "AES-256-GCM"
+      compliance: ["PCI-DSS-12.3.3", "FIPS-140-3"]
+    pattern-either:
+      - pattern: crypto.createCipheriv("des-ede3-cbc", ...)
+      - pattern: crypto.createCipheriv("rc4", ...)
+      - pattern: crypto.createCipheriv("aes-128-ecb", ...)
+
+  - id: pqc-js-safe-hash
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "SHA-256/SHA-384/SHA-512 hash or HMAC detected (quantum-resistant hash baseline)."
+    metadata:
+      pqc_category: symmetric-safe
+      quantum_vulnerable: false
+      algorithm: "SHA-256"
+      compliance: ["CNSA-2.0", "PCI-DSS-12.3.3"]
+    pattern-either:
+      - pattern: crypto.createHash("sha256")
+      - pattern: crypto.createHash("sha384")
+      - pattern: crypto.createHash("sha512")
+      - pattern: crypto.createHmac("sha256", ...)
+      - pattern: crypto.createHmac("sha384", ...)
+
+  - id: pqc-js-symmetric-aes256
+    languages: [javascript, typescript]
+    severity: INFO
+    message: "AES-256 symmetric cipher detected (generally quantum-resistant via 128-bit post-Grover security)."
+    metadata:
+      pqc_category: symmetric-safe
+      quantum_vulnerable: false
+      algorithm: "AES-256"
+      compliance: ["CNSA-2.0", "PCI-DSS-12.3.3"]
+    pattern-either:
+      - pattern: crypto.createCipheriv("aes-256-gcm", ...)
+      - pattern: crypto.createCipheriv("aes-256-cbc", ...)
+
+  - id: pqc-js-legacy-tls-version
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Legacy TLS protocol version configured in Node TLS/HTTPS options."
+    metadata:
+      pqc_category: legacy-protocol
+      algorithm: "TLSv1.0"
+      quantum_vulnerable: true
+      nist_replacement: "TLSv1.3 with hybrid ML-KEM"
+      compliance: ["PCI-DSS-12.3.3", "CNSA-2.0"]
+    pattern-either:
+      - pattern: "{ minVersion: 'TLSv1' }"
+      - pattern: "{ minVersion: 'TLSv1.1' }"
+      - pattern: "{ secureProtocol: 'TLSv1_method' }"
+      - pattern: "{ secureProtocol: 'TLSv1_1_method' }"

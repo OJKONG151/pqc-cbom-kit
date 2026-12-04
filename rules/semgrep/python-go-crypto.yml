@@ -1,0 +1,108 @@
+rules:
+  - id: pqc-python-asymmetric-rsa
+    languages: [python]
+    severity: WARNING
+    message: "Quantum-vulnerable RSA key generation detected in Python."
+    metadata:
+      pqc_category: asymmetric-keygen
+      algorithm: "RSA"
+      quantum_vulnerable: true
+      nist_replacement: "ML-KEM / ML-DSA"
+      compliance: ["NIST-IR-8547", "CNSA-2.0"]
+    pattern-either:
+      - pattern: rsa.generate_private_key(...)
+      - pattern: RSA.generate(...)
+
+  - id: pqc-python-asymmetric-ecc
+    languages: [python]
+    severity: WARNING
+    message: "Quantum-vulnerable ECC/Ed25519/X25519 key generation detected in Python."
+    metadata:
+      pqc_category: asymmetric-keygen
+      algorithm: "EC"
+      quantum_vulnerable: true
+      nist_replacement: "ML-KEM / ML-DSA"
+      compliance: ["NIST-IR-8547", "CNSA-2.0"]
+    pattern-either:
+      - pattern: ec.generate_private_key(...)
+      - pattern: ed25519.Ed25519PrivateKey.generate(...)
+      - pattern: x25519.X25519PrivateKey.generate(...)
+
+  - id: pqc-python-weak-md5
+    languages: [python]
+    severity: ERROR
+    message: "Deprecated MD5 hash detected in Python hashlib."
+    metadata:
+      pqc_category: classical-weakness
+      algorithm: "MD5"
+      quantum_vulnerable: true
+      nist_replacement: "SHA-256 / SHA-384"
+      compliance: ["PCI-DSS-12.3.3", "FIPS-140-3"]
+    pattern: hashlib.md5(...)
+
+  - id: pqc-python-weak-sha1
+    languages: [python]
+    severity: ERROR
+    message: "Deprecated SHA-1 hash detected in Python hashlib."
+    metadata:
+      pqc_category: classical-weakness
+      algorithm: "SHA-1"
+      quantum_vulnerable: true
+      nist_replacement: "SHA-256 / SHA-384"
+      compliance: ["PCI-DSS-12.3.3", "FIPS-140-3"]
+    pattern: hashlib.sha1(...)
+
+  - id: pqc-go-asymmetric-rsa
+    languages: [go]
+    severity: WARNING
+    message: "Quantum-vulnerable RSA key generation detected in Go."
+    metadata:
+      pqc_category: asymmetric-keygen
+      algorithm: "RSA"
+      quantum_vulnerable: true
+      nist_replacement: "ML-KEM / ML-DSA"
+      compliance: ["NIST-IR-8547", "CNSA-2.0"]
+    pattern: rsa.GenerateKey(...)
+
+  - id: pqc-go-asymmetric-ecc
+    languages: [go]
+    severity: WARNING
+    message: "Quantum-vulnerable ECDSA/ECDH/Ed25519 key generation detected in Go."
+    metadata:
+      pqc_category: asymmetric-keygen
+      algorithm: "ECDSA"
+      quantum_vulnerable: true
+      nist_replacement: "ML-KEM / ML-DSA"
+      compliance: ["NIST-IR-8547", "CNSA-2.0"]
+    pattern-either:
+      - pattern: ecdsa.GenerateKey(...)
+      - pattern: ecdh.P256().GenerateKey(...)
+      - pattern: ed25519.GenerateKey(...)
+
+  - id: pqc-go-weak-md5
+    languages: [go]
+    severity: ERROR
+    message: "Deprecated MD5 hash detected in Go."
+    metadata:
+      pqc_category: classical-weakness
+      algorithm: "MD5"
+      quantum_vulnerable: true
+      nist_replacement: "crypto/sha256"
+      compliance: ["PCI-DSS-12.3.3"]
+    pattern-either:
+      - pattern: md5.New()
+      - pattern: md5.Sum(...)
+
+  - id: pqc-go-weak-sha1
+    languages: [go]
+    severity: ERROR
+    message: "Deprecated SHA-1 hash detected in Go."
+    metadata:
+      pqc_category: classical-weakness
+      algorithm: "SHA-1"
+      quantum_vulnerable: true
+      nist_replacement: "crypto/sha256"
+      compliance: ["PCI-DSS-12.3.3"]
+    pattern-either:
+      - pattern: sha1.New()
+      - pattern: sha1.Sum(...)
